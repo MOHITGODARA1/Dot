@@ -1,11 +1,11 @@
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
-const morgan = require('morgan');
 const path = require('node:path');
 const env = require('./config/env');
 const routes = require('./routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
+const { createRequestLogger } = require('./config/requestLogger');
 
 const app = express();
 
@@ -18,7 +18,7 @@ app.use(
 );
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
-app.use(morgan(env.isProd ? 'combined' : 'dev'));
+app.use(createRequestLogger());
 
 // Keep Search Console's ownership verification file available at the service root.
 app.use(express.static(path.join(__dirname, '../public'), { index: false }));
